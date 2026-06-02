@@ -1,3 +1,9 @@
+use csv::ReaderBuilder;
+use serde::Deserialize;
+use std::{fs};
+
+
+#[derive(Debug, Deserialize)]
 pub struct List {
     pub index: usize,
     pub name: String,
@@ -23,6 +29,8 @@ pub struct Todo {
 
 #[allow(dead_code)]
 impl Todo {
+    const SAVE_FILE: &str = "To-do List.csv";
+
     pub fn new() -> Self {
         Todo { items: Vec::new() }
     }
@@ -90,6 +98,31 @@ impl Todo {
             name,
             context,
             check: false, // Set default to false
+        }
+    }
+
+    pub fn save_file(&self) {
+        let mut context: String = String::new();
+        for item in &self.items {
+            let line = format!(
+                "{}|{}|{}|{}\n",
+                item.index, item.name, item.context, item.check
+            );
+            context.push_str(&line);
+        }
+        fs::write(Self::SAVE_FILE, context).expect("Can't write msg");
+    }
+
+    pub fn load_file(&mut self) {
+        let mut rdr = ReaderBuilder::new()
+            .delimiter(b'|')
+            .has_headers(false) // your data has no header row
+            .from_path("To-do List.csv")
+            .unwrap();
+
+        for result in rdr.deserialize() {
+            let row: List = result.unwrap();
+            self.add(row);
         }
     }
 

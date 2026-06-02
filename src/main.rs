@@ -7,19 +7,20 @@
 
 mod todo;
 
-use std::io::Write;
-
+use std::{
+    io::Write,
+};
 
 use todo::Todo;
 
 fn main() {
     let mut todo_list: Todo = Todo::new();
+    todo_list.load_file();
     let mut warning: String = String::from("");
 
-    
     loop {
 
-        // Clear Screen 
+        // Clear Screen
         print!("{}[2J{}[1;1H", 27 as char, 27 as char);
 
         todo_list.print_context_list();
@@ -42,6 +43,16 @@ fn main() {
             .read_line(&mut choice)
             .expect("Can't read line");
         let choice= choice.trim().parse::<i32>().unwrap_or(-1);
+
+        /*
+            1 => Add Item to Todo-List
+            2 => Check Done Todo List
+            3 => Remove item Todo-List
+            4 => Exit And Save File
+        */
+
+
+
 
         match choice {
             1 => {
@@ -84,12 +95,19 @@ fn main() {
             },
             4 => {
                 println!("\nSee You Byeee");
+                todo_list.save_file();
                 break;
             },
             _ => {
                 warning = "\nInvalid choice — press 4 to exit".to_string();
             }
         }
-        
+
     }
+
+
+  
+
+    
+    
 }
